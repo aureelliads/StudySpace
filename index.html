@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudySpace - Ultimate Study Companion</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f4f7fa;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen pb-12">
+
+    <!-- Navbar -->
+    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-blue-50/80">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shadow-blue-200">S</div>
+                <span class="font-bold text-xl tracking-tight text-slate-900">StudySpace</span>
+            </div>
+            <div id="current-date" class="text-xs font-semibold text-blue-600 bg-blue-50/60 px-3 py-1.5 rounded-full border border-blue-100/50"></div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-4 mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- COLUMN 1 & 2: Pomodoro Timer & Tasks -->
+        <div class="lg:col-span-2 space-y-8">
+            
+            <!-- Study Quote Card (English, White & Blue Modern) -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 rounded-2xl shadow-md shadow-blue-100 relative overflow-hidden text-white">
+                <div class="absolute -top-6 -right-4 text-blue-500/20 text-9xl font-serif select-none pointer-events-none">“</div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-blue-200 mb-2 flex items-center gap-1">
+                    <i class="fa-solid fa-graduation-cap"></i> Motivation of the Day
+                </p>
+                <p id="quote-text" class="text-base font-medium leading-relaxed italic">
+                    "Loading your daily dose of motivation..."
+                </p>
+                <p id="quote-author" class="text-xs text-blue-200 mt-2 font-semibold"></p>
+            </div>
+
+            <!-- Focus Pomodoro Timer -->
+            <div class="bg-white p-8 rounded-2xl border border-blue-50 shadow-xs text-center space-y-6">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Focus Session</h2>
+                    <p class="text-sm text-slate-500">Channel your energy and block out distractions.</p>
+                </div>
+
+                <!-- Timer Display -->
+                <div class="inline-block bg-blue-50/50 border border-blue-100 rounded-3xl px-12 py-8 my-2">
+                    <span id="timer-display" class="text-6xl font-bold tracking-tight text-blue-600 font-mono">25:00</span>
+                </div>
+
+                <!-- Timer Controls -->
+                <div class="flex justify-center gap-4">
+                    <button id="timer-start" class="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-semibold text-sm hover:bg-blue-700 transition-colors shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-play mr-1"></i> Start
+                    </button>
+                    <button id="timer-pause" class="px-6 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-semibold text-sm hover:bg-slate-200 transition-colors cursor-pointer hidden">
+                        <i class="fa-solid fa-pause mr-1"></i> Pause
+                    </button>
+                    <button id="timer-reset" class="px-6 py-2.5 bg-slate-100 text-slate-500 rounded-xl font-semibold text-sm hover:bg-slate-200 transition-colors cursor-pointer">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Study Planner / To-Do List -->
+            <div class="bg-white p-6 rounded-2xl border border-blue-50 shadow-xs space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900 tracking-tight">Study Targets</h3>
+                    <span id="task-progress" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-md">0/0 Tasks</span>
+                </div>
+
+                <!-- Add Task Form -->
+                <div class="flex gap-2">
+                    <input type="text" id="task-input" placeholder="What material or topic are you studying today?..." class="flex-1 px-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500 text-sm">
+                    <button id="add-task-btn" class="px-4 py-2 bg-blue-600 text-white font-semibold text-sm rounded-xl hover:bg-blue-700 transition-colors cursor-pointer">
+                        Add Target
+                    </button>
+                </div>
+
+                <!-- Task List Container -->
+                <div id="tasks-container" class="space-y-2 pt-2">
+                    <!-- Tasks injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMN 3: Sidebar Analytics, Calendar, & Achievements -->
+        <div class="space-y-6">
+            
+            <!-- NEW: Study Calendar Grid -->
+            <div class="bg-white p-5 rounded-2xl border border-blue-50 shadow-xs">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-slate-900" id="calendar-month-year">Study Streak Calendar</h3>
+                    <span class="text-[10px] text-blue-500 bg-blue-50 px-2 py-0.5 rounded font-bold">Activity</span>
+                </div>
+                <!-- Day Initials -->
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
+                    <div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div>
+                </div>
+                <!-- Grid Days -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center"></div>
+            </div>
+
+            <!-- Study Progress Analytics -->
+            <div class="bg-white p-5 rounded-2xl border border-blue-50 shadow-xs">
+                <h3 class="text-sm font-bold text-slate-900 mb-4">Study Analytics</h3>
+                
+                <div class="space-y-4">
+                    <div class="p-3 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600"><i class="fa-solid fa-clock"></i></div>
+                            <div>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">Completed Sessions</p>
+                                <p id="sessions-count" class="text-base font-bold text-slate-800">0 Sessions</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-50 border border-slate-100 rounded-xl flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600"><i class="fa-solid fa-circle-check"></i></div>
+                            <div>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase">Total Topics Mastered</p>
+                                <p id="mastered-count" class="text-base font-bold text-slate-800">0 Topics</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW: Unlockable Badges & Achievements -->
+            <div class="bg-white p-5 rounded-2xl border border-blue-50 shadow-xs">
+                <h3 class="text-sm font-bold text-slate-900 mb-3">🏆 Achievements</h3>
+                <div id="achievements-container" class="space-y-3">
+                    <!-- Achievements will get opacity active boost dynamically -->
+                </div>
+
+                <div class="border-t border-slate-100 mt-6 pt-4 text-center">
+                    <button id="reset-analytics" class="text-xs text-red-400 hover:text-red-500 font-semibold cursor-pointer transition-colors">
+                        <i class="fa-regular fa-trash-can mr-1"></i> Clear All Data
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        // Data Tracking
+        let taskData = JSON.parse(localStorage.getItem('studyspace_tasks')) || [];
+        let sessionCount = parseInt(localStorage.getItem('studyspace_sessions')) || 0;
+        let studyDates = JSON.parse(localStorage.getItem('studyspace_dates')) || []; // Track dates completed
+
+        // English Quotes Array
+        const studyQuotes = [
+            { text: "The beautiful thing about learning is that no one can take it away from you.", author: "B.B. King" },
+            { text: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
+            { text: "Don't wish it were easier. Wish you were better.", author: "Jim Rohn" },
+            { text: "You don't have to be great to start, but you have to start to be great.", author: "Zig Ziglar" },
+            { text: "Focus on progress, not perfection.", author: "Unknown" },
+            { text: "The expert in anything was once a beginner.", author: "Helen Hayes" }
+        ];
+
+        // Achievements Milestones Definition
+        const badgesConfig = [
+            { id: 'first_step', title: 'First Milestone', desc: 'Complete 1 focus session', req: 1, icon: 'fa-seedling', color: 'bg-amber-100 text-amber-700' },
+            { id: 'deep_focus', title: 'Deep Focus Master', desc: 'Complete 4 focus sessions', req: 4, icon: 'fa-brain', color: 'bg-purple-100 text-purple-700' },
+            { id: 'scholar', title: 'Academic Elite', desc: 'Complete 8 focus sessions', req: 8, icon: 'fa-crown', color: 'bg-blue-100 text-blue-700' }
+        ];
+
+        // Timer Configuration
+        let timerInterval;
+        let timeLeft = 25 * 60; // 25 minutes
+        let isRunning = false;
+
+        // --- DOM ELEMENTS ---
+        const currentDatesEl = document.getElementById('current-date');
+        const quoteTextEl = document.getElementById('quote-text');
+        const quoteAuthorEl = document.getElementById('quote-author');
+        
+        const timerDisplay = document.getElementById('timer-display');
+        const timerStartBtn = document.getElementById('timer-start');
+        const timerPauseBtn = document.getElementById('timer-pause');
+        const timerResetBtn = document.getElementById('timer-reset');
+
+        const taskInput = document.getElementById('task-input');
+        const addTaskBtn = document.getElementById('add-task-btn');
+        const tasksContainer = document.getElementById('tasks-container');
+        const taskProgress = document.getElementById('task-progress');
+        
+        const sessionsCountEl = document.getElementById('sessions-count');
+        const masteredCountEl = document.getElementById('mastered-count');
+        const achievementsContainer = document.getElementById('achievements-container');
+        const calendarGrid = document.getElementById('calendar-grid');
+        const calendarMonthYear = document.getElementById('calendar-month-year');
+        const resetAnalyticsBtn = document.getElementById('reset-analytics');
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+
+        function initApp() {
+            const today = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDatesEl.innerText = today.toLocaleDateString('en-US', options);
+
+            const randomQuote = studyQuotes[Math.floor(Math.random() * studyQuotes.length)];
+            quoteTextEl.innerText = `"${randomQuote.text}"`;
+            quoteAuthorEl.innerText = `— ${randomQuote.author}`;
+
+            renderTasks();
+            updateAnalytics();
+            renderCalendar();
+            renderAchievements();
+        }
+
+        // --- TIMER FUNCTIONS ---
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        timerStartBtn.addEventListener('click', () => {
+            if (!isRunning) {
+                isRunning = true;
+                timerStartBtn.classList.add('hidden');
+                timerPauseBtn.classList.remove('hidden');
+                
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    updateTimerDisplay();
+
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        isRunning = false;
+                        timeLeft = 25 * 60; 
+                        updateTimerDisplay();
+                        timerStartBtn.classList.remove('hidden');
+                        timerPauseBtn.classList.add('hidden');
+                        
+                        // Increment Session
+                        sessionCount++;
+                        localStorage.setItem('studyspace_sessions', sessionCount);
+
+                        // Save current date for streak tracking
+                        const todayStr = new Date().toLocaleDateString('en-US', { dateStyle: 'medium' });
+                        if (!studyDates.includes(todayStr)) {
+                            studyDates.push(todayStr);
+                            localStorage.setItem('studyspace_dates', JSON.stringify(studyDates));
+                        }
+
+                        updateAnalytics();
+                        renderCalendar();
+                        renderAchievements();
+                        alert("Great job! Focus session completed. Take a short break!");
+                    }
+                }, 1000);
+            }
+        });
+
+        timerPauseBtn.addEventListener('click', () => {
+            clearInterval(timerInterval);
+            isRunning = false;
+            timerPauseBtn.classList.add('hidden');
+            timerStartBtn.classList.remove('hidden');
+        });
+
+        timerResetBtn.addEventListener('click', () => {
+            clearInterval(timerInterval);
+            isRunning = false;
+            timeLeft = 25 * 60;
+            updateTimerDisplay();
+            timerPauseBtn.classList.add('hidden');
+            timerStartBtn.classList.remove('hidden');
+        });
+
+        // --- PLANNER / TO-DO FUNCTIONS ---
+        addTaskBtn.addEventListener('click', () => {
+            const text = taskInput.value.trim();
+            if (!text) return;
+
+            const newTask = {
+                id: Date.now(),
+                text: text,
+                completed: false
+            };
+
+            taskData.push(newTask);
+            localStorage.setItem('studyspace_tasks', JSON.stringify(taskData));
+            taskInput.value = '';
+            renderTasks();
+            updateAnalytics();
+        });
+
+        function renderTasks() {
+            tasksContainer.innerHTML = '';
+            
+            if (taskData.length === 0) {
+                tasksContainer.innerHTML = `
+                    <p class="text-xs text-slate-400 text-center py-4">No specific study targets set for today yet.</p>
+                `;
+                updateTaskProgressUI(0, 0);
+                return;
+            }
+
+            let completedCount = 0;
+
+            taskData.forEach(task => {
+                if (task.completed) completedCount++;
+
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-3 rounded-xl border border-slate-100 transition-all ${task.completed ? 'bg-slate-50/50' : 'bg-white'}`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" ${task.completed ? 'checked' : ''} onclick="toggleTask(${task.id})" class="w-4 h-4 rounded border-slate-300 accent-blue-600 cursor-pointer">
+                        <span class="text-xs font-medium ${task.completed ? 'line-through text-slate-400' : 'text-slate-700'}">${task.text}</span>
+                    </div>
+                    <button onclick="deleteTask(${task.id})" class="text-slate-300 hover:text-red-500 transition-colors text-xs cursor-pointer">
+                        <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                `;
+                tasksContainer.appendChild(row);
+            });
+
+            updateTaskProgressUI(completedCount, taskData.length);
+        }
+
+        window.toggleTask = function(id) {
+            taskData = taskData.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+            localStorage.setItem('studyspace_tasks', JSON.stringify(taskData));
+            renderTasks();
+            updateAnalytics();
+        };
+
+        window.deleteTask = function(id) {
+            taskData = taskData.filter(t => t.id !== id);
+            localStorage.setItem('studyspace_tasks', JSON.stringify(taskData));
+            renderTasks();
+            updateAnalytics();
+        };
+
+        function updateTaskProgressUI(completed, total) {
+            taskProgress.innerText = `${completed}/${total} Tasks`;
+        }
+
+        // --- GENERATE STREAK CALENDAR ---
+        function renderCalendar() {
+            calendarGrid.innerHTML = '';
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth();
+
+            calendarMonthYear.innerText = today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const adjustedFirstDay = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
+            const totalDays = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < adjustedFirstDay; i++) {
+                const emptyCell = document.createElement('div');
+                calendarGrid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dateCell = document.createElement('div');
+                dateCell.className = "aspect-square flex items-center justify-center text-xs font-semibold rounded-lg text-slate-400 bg-slate-50/50 border border-slate-100/50";
+                dateCell.innerText = day;
+
+                const formattedDateStr = new Date(year, month, day).toLocaleDateString('en-US', { dateStyle: 'medium' });
+                const hasStudied = studyDates.includes(formattedDateStr);
+
+                if (hasStudied) {
+                    // Warna biru menyala jika ada riwayat belajar di tanggal tersebut
+                    dateCell.className = "aspect-square flex items-center justify-center text-xs font-bold rounded-lg bg-blue-600 text-white shadow-xs";
+                } else if (day === today.getDate()) {
+                    dateCell.classList.add('border-blue-600', 'text-blue-600', 'bg-blue-50/50');
+                }
+
+                calendarGrid.appendChild(dateCell);
+            }
+        }
+
+        // --- RENDER ACHIEVEMENTS ---
+        function renderAchievements() {
+            achievementsContainer.innerHTML = '';
+
+            badgesConfig.forEach(badge => {
+                const isUnlocked = sessionCount >= badge.req;
+                const card = document.createElement('div');
+                card.className = `flex items-center gap-3 p-2.5 border rounded-xl transition-all ${isUnlocked ? 'bg-white border-blue-100 opacity-100' : 'bg-slate-50/60 border-slate-100 opacity-50'}`;
+                
+                card.innerHTML = `
+                    <div class="w-9 h-9 rounded-lg flex items-center justify-center text-sm ${isUnlocked ? badge.color : 'bg-slate-200 text-slate-400'}">
+                        <i class="fa-solid ${badge.icon}"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold ${isUnlocked ? 'text-slate-900' : 'text-slate-500'}">${badge.title}</h4>
+                            ${isUnlocked ? '<span class="text-[9px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">Unlocked</span>' : '<span class="text-[9px] font-medium text-slate-400">Locked</span>'}
+                        </div>
+                        <p class="text-[10px] text-slate-400 font-medium">${badge.desc}</p>
+                    </div>
+                `;
+                achievementsContainer.appendChild(card);
+            });
+        }
+
+        // --- ANALYTICS ---
+        function updateAnalytics() {
+            sessionsCountEl.innerText = `${sessionCount} ${sessionCount === 1 ? 'Session' : 'Sessions'}`;
+            const completedTopics = taskData.filter(t => t.completed).length;
+            masteredCountEl.innerText = `${completedTopics} ${completedTopics === 1 ? 'Topic' : 'Topics'}`;
+        }
+
+        resetAnalyticsBtn.addEventListener('click', () => {
+            if (confirm("Are you sure you want to clear your study targets, calendar logs, and achievements?")) {
+                localStorage.removeItem('studyspace_tasks');
+                localStorage.removeItem('studyspace_sessions');
+                localStorage.removeItem('studyspace_dates');
+                taskData = [];
+                sessionCount = 0;
+                studyDates = [];
+                renderTasks();
+                updateAnalytics();
+                renderCalendar();
+                renderAchievements();
+            }
+        });
+    </script>
+</body>
+</html>
